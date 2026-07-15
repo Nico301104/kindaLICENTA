@@ -26,7 +26,7 @@ Username-ul ales devine domeniul: USERNAME.pythonanywhere.com
 ----------------------------------------------------------------
  2. CLONEAZA REPO-UL  (Consoles -> Bash)
 ----------------------------------------------------------------
-    git clone --depth 1 https://github.com/Nico301104/kindaLICENTA.git
+    git clone --depth 1 https://github.com/Nico301104/Interactive_Webpage_Builder.git ~/kindaLICENTA
 
 Daca repo-ul e privat: GitHub nu accepta parola — genereaza un
 Personal Access Token (GitHub -> Settings -> Developer settings ->
