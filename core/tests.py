@@ -18,10 +18,22 @@ class ValidatorTests(SimpleTestCase):
             validate_layout([])
 
     def test_duplicate_ids(self):
+        # Duplicare pe acelasi nivel: doua componente surori cu acelasi id.
         with self.assertRaises(ValidationError):
             validate_layout({'components': [
                 {'id': 'dup', 'type': 'text'},
                 {'id': 'dup', 'type': 'button'},
+            ]})
+
+    def test_duplicate_ids_cross_level(self):
+        # Duplicare intre nivele: un copil preia exact id-ul parintelui.
+        # Caz mai dificil de sesizat, prins de verificarea globala de unicitate
+        # care colecteaza recursiv toate id-urile din arbore inainte de scriere.
+        with self.assertRaises(ValidationError):
+            validate_layout({'components': [
+                {'id': 'shared', 'type': 'section', 'children': [
+                    {'id': 'shared', 'type': 'text', 'content': 'Hi'},
+                ]}
             ]})
 
     def test_invalid_type(self):

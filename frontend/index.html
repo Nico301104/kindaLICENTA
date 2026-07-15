@@ -144,6 +144,17 @@
     }
     .input-cyber:focus { border-color:#00E5FF; box-shadow:0 0 0 3px rgba(0,229,255,.08),0 0 16px rgba(0,229,255,.04); }
     .input-cyber::placeholder { color:#2D3F52; }
+    /* Override browser autofill (white-on-white fix on login/register/project name) */
+    .input-cyber:-webkit-autofill,
+    .input-cyber:-webkit-autofill:hover,
+    .input-cyber:-webkit-autofill:focus,
+    .input-cyber:-webkit-autofill:active {
+      -webkit-text-fill-color:#E8F4FD;
+      caret-color:#E8F4FD;
+      -webkit-box-shadow:0 0 0 1000px #060F1A inset;
+      box-shadow:0 0 0 1000px #060F1A inset;
+      transition:background-color 9999s ease-in-out 0s;
+    }
 
     /* ── Card 3D tilt ───────────────────────── */
     .card-3d { will-change:transform; }

@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="https://js.stripe.com/v3/"></script>
   <script id="tailwind-config">
     tailwind.config = {
       darkMode:"class",
@@ -129,7 +130,7 @@
     }
 
     /* ── Inputs ─────────────────────────────── */
-    .input-cyber {
+    input.input-cyber, textarea.input-cyber, select.input-cyber {
       background:#060F1A;
       border:1px solid rgba(255,255,255,.07);
       color:#E8F4FD;
@@ -142,7 +143,7 @@
       transition:border-color .2s, box-shadow .2s;
       box-sizing:border-box;
     }
-    .input-cyber:focus { border-color:#00E5FF; box-shadow:0 0 0 3px rgba(0,229,255,.08),0 0 16px rgba(0,229,255,.04); }
+    input.input-cyber:focus, textarea.input-cyber:focus, select.input-cyber:focus { border-color:#00E5FF; box-shadow:0 0 0 3px rgba(0,229,255,.08),0 0 16px rgba(0,229,255,.04); }
     .input-cyber::placeholder { color:#2D3F52; }
     .input-cyber:-webkit-autofill,
     .input-cyber:-webkit-autofill:hover,

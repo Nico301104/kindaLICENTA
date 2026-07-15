@@ -1,0 +1,137 @@
+================================================================
+ DEPLOYMENT IWB PE PYTHONANYWHERE (tier gratuit)
+================================================================
+Peste tot mai jos inlocuieste USERNAME cu username-ul tau de
+PythonAnywhere. Site-ul final: https://USERNAME.pythonanywhere.com
+
+----------------------------------------------------------------
+ 0. INAINTE DE ORICE (local, pe PC-ul tau)
+----------------------------------------------------------------
+Hostarea se face din ce e pe GitHub, deci tot ce vrei pe server
+trebuie comis si impins pe master:
+
+    git add projects/migrations/0004_alter_tag_options.py
+    git add frontend/index.html templates/index.html core/tests.py
+    git commit -m "Sync pentru deployment"
+    git push origin master
+
+(verifica cu "git status" ca nu a ramas nimic important necomis)
+
+----------------------------------------------------------------
+ 1. CONT
+----------------------------------------------------------------
+Creeaza un cont Beginner (free) pe https://www.pythonanywhere.com
+Username-ul ales devine domeniul: USERNAME.pythonanywhere.com
+
+----------------------------------------------------------------
+ 2. CLONEAZA REPO-UL  (Consoles -> Bash)
+----------------------------------------------------------------
+    git clone --depth 1 https://github.com/Nico301104/kindaLICENTA.git
+
+Daca repo-ul e privat: GitHub nu accepta parola — genereaza un
+Personal Access Token (GitHub -> Settings -> Developer settings ->
+Personal access tokens) si foloseste-l in locul parolei.
+
+----------------------------------------------------------------
+ 3. VIRTUALENV + DEPENDENTE
+----------------------------------------------------------------
+    mkvirtualenv --python=python3.11 iwb-venv
+    pip install -r ~/kindaLICENTA/requirements.txt
+
+----------------------------------------------------------------
+ 4. FISIERUL .env
+----------------------------------------------------------------
+    cd ~/kindaLICENTA
+    cp .env.example .env
+    nano .env
+
+Seteaza:
+    SECRET_KEY=<una noua, generata cu comanda de mai jos>
+    DEBUG=False
+    ALLOWED_HOSTS=USERNAME.pythonanywhere.com
+    USE_POSTGRES=False
+    CORS_ALLOWED_ORIGINS=https://USERNAME.pythonanywhere.com
+
+Generare SECRET_KEY:
+    python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+
+Optional (plati functionale, test mode):
+    STRIPE_SECRET_KEY=sk_test_...
+    STRIPE_PUBLISHABLE_KEY=pk_test_...
+
+Emailul ramane pe backend-ul de consola (default) — nu trimite
+emailuri reale, dar nu blocheaza nimic.
+
+----------------------------------------------------------------
+ 5. MIGRARI + STATIC FILES
+----------------------------------------------------------------
+    python manage.py migrate
+    python manage.py collectstatic --noinput
+
+Optional: creeaza si un admin:
+    python manage.py createsuperuser
+
+----------------------------------------------------------------
+ 6. CONFIGURAREA WEB APP-ULUI  (tab-ul "Web")
+----------------------------------------------------------------
+a) "Add a new web app" -> domeniul default -> MANUAL CONFIGURATION
+   (NU optiunea "Django" — aia creeaza un proiect nou!) -> Python 3.11
+
+b) Virtualenv:   /home/USERNAME/.virtualenvs/iwb-venv
+c) Source code:  /home/USERNAME/kindaLICENTA
+
+d) Click pe link-ul "WSGI configuration file" si inlocuieste TOT
+   continutul cu:
+
+    import os
+    import sys
+
+    path = '/home/USERNAME/kindaLICENTA'
+    if path not in sys.path:
+        sys.path.insert(0, path)
+
+    os.environ['DJANGO_SETTINGS_MODULE'] = 'Web.settings'
+
+    from django.core.wsgi import get_wsgi_application
+    application = get_wsgi_application()
+
+----------------------------------------------------------------
+ 7. STATIC & MEDIA FILES  (tab-ul Web, sectiunea "Static files")
+----------------------------------------------------------------
+    URL          Directory
+    /static/     /home/USERNAME/kindaLICENTA/staticfiles
+    /media/      /home/USERNAME/kindaLICENTA/media
+
+----------------------------------------------------------------
+ 8. HTTPS + RELOAD
+----------------------------------------------------------------
+In tab-ul Web activeaza "Force HTTPS", apoi apasa butonul verde
+RELOAD. Site-ul e live la https://USERNAME.pythonanywhere.com
+(SPA + API + /admin/, toate pe acelasi domeniu).
+
+----------------------------------------------------------------
+ 9. INTRETINERE
+----------------------------------------------------------------
+a) Blacklist-ul JWT creste nelimitat. In tab-ul "Tasks" ai dreptul
+   la un task zilnic pe free tier — pune-l pe:
+
+   /home/USERNAME/.virtualenvs/iwb-venv/bin/python /home/USERNAME/kindaLICENTA/manage.py flushexpiredtokens
+
+b) Update la cod (dupa un push pe GitHub):
+       cd ~/kindaLICENTA && git pull
+       python manage.py migrate           (daca sunt migrari noi)
+       python manage.py collectstatic --noinput
+   apoi RELOAD din tab-ul Web (nu se face automat).
+
+c) IMPORTANT: conturile free expira daca nu sunt confirmate o data
+   la 3 luni — primesti email + butonul "Run until 3 months from
+   today" in tab-ul Web. Pune-ti un reminder inainte de sustinere!
+
+----------------------------------------------------------------
+ 10. DEBUGGING
+----------------------------------------------------------------
+Daca apare eroare dupa Reload, verifica in tab-ul Web:
+  - Error log  (cel mai util)
+  - Server log
+Cauze frecvente: path gresit in fisierul WSGI, ALLOWED_HOSTS
+gresit in .env, virtualenv path gresit.
